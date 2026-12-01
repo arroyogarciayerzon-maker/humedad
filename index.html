@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Humedad y Raíces · Palto</title><meta name="theme-color" content="#123524">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>body{margin:0;background:#eef2ec;font:16px system-ui,sans-serif;color:#14211a;display:grid;place-items:center;min-height:100vh;text-align:center}
+.l img{width:84px;height:84px;animation:p 1.2s ease-in-out infinite}@keyframes p{50%{transform:scale(.9)}}#msg{margin-top:12px;color:#4b5b3c}</style>
+</head><body><div class="l"><img src="icon-192.png" alt=""><div id="msg">Cargando Humedad y Raíces…</div></div>
+<script>
+// Cargador: la app completa se guarda en Google Sheets (pestaña Mapas, clave "_app_humedad").
+// Abre al instante con la última versión guardada en el equipo; la app busca actualizaciones al abrir.
+addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });
+(async function () {
+  var API = "https://script.google.com/macros/s/AKfycbxfAiweKGboTLojecUtLidFI-q_O0SpX-1pzktQ8Ek9N9JyjF1V17hlwhL_KOj8bumfYw/exec";
+  var K = "hx.mapas", h = null;
+  try { var m = JSON.parse(localStorage.getItem(K) || "null"); h = m && m._app_humedad; } catch (e) {}
+  if (h) { try { localStorage.setItem(K + ".t", "0"); } catch (e) {} }
+  else {
+    try {
+      var j = await (await fetch(API + "?action=mapas", { cache: "no-store" })).json();
+      if (j.ok && j.mapas) { h = j.mapas._app_humedad; try { localStorage.setItem(K, JSON.stringify(j.mapas)); localStorage.setItem(K + ".t", String(Date.now())); } catch (e) {} }
+    } catch (e) {}
+  }
+  if (!h || h.indexOf("BD Humedad") < 0) { document.getElementById("msg").textContent = "Sin conexión. Abre la app una vez con internet."; return; }
+  window.__appHtml = h;
+  // document.open solo reemplaza la página cuando el navegador terminó de leer este cargador
+  if (document.readyState === "loading") await new Promise(function (ok) { addEventListener("DOMContentLoaded", ok, { once: true }); });
+  await new Promise(function (ok) { setTimeout(ok, 0); });
+  document.open(); document.write(h); document.close();
+})();
+</script></body></html>
